@@ -31,15 +31,15 @@ public class KeyboardService {
     activity.runOnUiThread(() -> {
       try {
         int uiManagerType = ViewUtil.getUIManagerType(tag);
-        if (uiManagerType == FABRIC) {
-          UIManager fabricUIManager = UIManagerHelper.getUIManager(context, uiManagerType);
-          if (fabricUIManager != null) {
-            View view = fabricUIManager.resolveView(tag);
-            view.requestFocus();
-          }
-        } else {
-          UIManager uiManager = context.getNativeModule(UIManagerModule.class);
-          View view = uiManager.resolveView(tag);
+        UIManager uiManager = uiManagerType == FABRIC
+          ? UIManagerHelper.getUIManager(context, uiManagerType)
+          : context.getNativeModule(UIManagerModule.class);
+        if (uiManager == null) {
+          return;
+        }
+
+        View view = uiManager.resolveView(tag);
+        if (view != null) {
           view.requestFocus();
         }
       } catch (IllegalViewOperationException error) {
